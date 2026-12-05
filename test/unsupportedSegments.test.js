@@ -68,3 +68,16 @@ test("合并转发节点里的卡片也会转换；没有要处理的内容时�
   assert.equal(fixUnsupportedSegments(plain), plain)
   assert.equal(fixUnsupportedSegments("文字"), "文字")
 })
+
+test("图片内容为空（segment.image(false)）时只去掉这张图，文字照发", () => {
+  const msg = [
+    { type: "reply", id: "1" },
+    "今天已经", "赞", "过了",
+    { type: "image", file: false, name: undefined },
+  ]
+  assert.deepEqual(fixUnsupportedSegments(msg), msg.slice(0, 4))
+  assert.deepEqual(fixUnsupportedSegments([{ type: "image", data: { file: "" } }, "a"]), ["a"])
+  // 有内容的图片不动
+  const ok = [{ type: "image", file: "https://example.com/a.png" }, { type: "image", data: { url: "https://example.com/b.png" } }]
+  assert.equal(fixUnsupportedSegments(ok), ok)
+})
